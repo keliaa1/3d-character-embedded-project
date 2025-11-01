@@ -1,4 +1,5 @@
 from ursina import *
+import math
 
 app = Ursina()
 
@@ -13,9 +14,41 @@ right_arm = Entity(parent=character, model='cube', color=color.orange, scale=(0.
 left_leg = Entity(parent=character, model='cube', color=color.red, scale=(0.4, 1.2, 0.4), position=(-0.3, 0, 0))
 right_leg = Entity(parent=character, model='cube', color=color.red, scale=(0.4, 1.2, 0.4), position=(0.3, 0, 0))
 
-# Lighting & camera
 DirectionalLight(direction=(1, -1, -1))
 camera.position = (0, 4, -10)
 camera.rotation_x = 15
+
+# Animation variables
+angle = 0
+
+def update():
+    global angle
+    speed = 5 * time.dt
+    moving = False
+
+    if held_keys['w']:
+        character.z -= speed
+        moving = True
+    if held_keys['s']:
+        character.z += speed
+        moving = True
+    if held_keys['a']:
+        character.x -= speed
+        moving = True
+    if held_keys['d']:
+        character.x += speed
+        moving = True
+
+    # Animate legs and arms when moving
+    if moving:
+        angle += 10 * time.dt * 60
+        swing = math.sin(math.radians(angle)) * 40
+        left_leg.rotation_x = swing
+        right_leg.rotation_x = -swing
+        left_arm.rotation_x = -swing / 2
+        right_arm.rotation_x = swing / 2
+    else:
+        left_leg.rotation_x = right_leg.rotation_x = 0
+        left_arm.rotation_x = right_arm.rotation_x = 0
 
 app.run()
